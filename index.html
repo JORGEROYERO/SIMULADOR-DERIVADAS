@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador Derivadas | El Profe Royero</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  :root {
+    --maroon: #6B1420;
+    --maroon-dark: #4E0E17;
+    --gold: #C9962E;
+    --gold-light: #E8C77A;
+    --bg: #F5EFE6;
+    --card: #FFFFFF;
+    --text: #2A2A2A;
+    --ok: #1E7A46;
+    --ok-bg: #d4f5e6;
+    --bad: #B5321F;
+    --bad-bg: #fbe0d8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(180deg, var(--bg) 0%, #EFE4D2 100%);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  .contenedor {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px 16px 60px;
+  }
+  .escudo {
+    width: 84px;
+    height: 84px;
+    margin: 0 auto 12px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, var(--gold-light), var(--gold) 55%, var(--maroon) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 14px rgba(107,20,32,0.35);
+    border: 3px solid var(--maroon-dark);
+  }
+  .escudo span {
+    font-family: Georgia, serif;
+    font-weight: 700;
+    font-size: 26px;
+    color: var(--maroon-dark);
+    letter-spacing: 1px;
+  }
+  .encabezado { text-align: center; margin-bottom: 22px; }
+  .encabezado h1 {
+    color: var(--maroon);
+    font-size: 22px;
+    margin: 4px 0 2px;
+  }
+  .encabezado p {
+    margin: 0;
+    color: #6B5B4A;
+    font-size: 13px;
+  }
+  .tarjeta {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 3px 16px rgba(0,0,0,0.08);
+    border-top: 5px solid var(--maroon);
+    margin-bottom: 18px;
+  }
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--maroon-dark);
+    margin: 14px 0 5px;
+  }
+  select, input[type="text"] {
+    width: 100%;
+    padding: 11px 12px;
+    border-radius: 8px;
+    border: 1.5px solid #D9CBB8;
+    font-size: 15px;
+    background: #fff;
+    color: var(--text);
+  }
+  select:disabled, input:disabled {
+    background: #F1EBE0;
+    color: #A69A87;
+  }
+  .niveles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .btn-nivel {
+    border: 2px solid var(--maroon);
+    background: #fff;
+    border-radius: 10px;
+    padding: 14px 10px;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s;
+  }
+  .btn-nivel:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(107,20,32,0.2);
+  }
+  .btn-nivel:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .btn-nivel strong {
+    display: block;
+    color: var(--maroon);
+    font-size: 15px;
+    margin-bottom: 3px;
+  }
+  .btn-nivel span {
+    font-size: 12px;
+    color: #6B5B4A;
+  }
+  .aviso {
+    font-size: 12px;
+    color: #8A7A63;
+    text-align: center;
+    margin-top: 10px;
+  }
+  .barra-progreso {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    font-size: 13px;
+    color: var(--maroon-dark);
+    font-weight: 600;
+  }
+  .barra-fondo {
+    height: 8px;
+    background: #EADFCB;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+  .barra-relleno {
+    height: 100%;
+    background: linear-gradient(90deg, var(--maroon), var(--gold));
+    transition: width 0.25s;
+  }
+  .pregunta {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 16px;
+    line-height: 1.4;
+  }
+  .pista {
+    background: #FBF3E3;
+    border-left: 4px solid var(--gold);
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #6B5B22;
+    margin-bottom: 16px;
+  }
+  .opcion {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 12px 14px;
+    margin-bottom: 9px;
+    border-radius: 9px;
+    border: 1.5px solid #D9CBB8;
+    background: #fff;
+    font-size: 15px;
+    cursor: pointer;
+    color: var(--text);
+  }
+  .opcion:hover:not(:disabled) {
+    border-color: var(--maroon);
+  }
+  .opcion.correcta { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); font-weight: 600; }
+  .opcion.incorrecta { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); font-weight: 600; }
+  .opcion:disabled { cursor: default; }
+  .explicacion {
+    font-size: 13px;
+    color: #555;
+    background: #F6F3EC;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin: 10px 0 4px;
+  }
+  .btn-primario {
+    display: inline-block;
+    background: var(--maroon);
+    color: #fff;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+  .btn-primario:hover { background: var(--maroon-dark); }
+  .btn-secundario {
+    display: inline-block;
+    background: #fff;
+    color: var(--maroon);
+    border: 2px solid var(--maroon);
+    padding: 10px 20px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+    margin-right: 10px;
+  }
+  .resultado-num {
+    text-align: center;
+    margin: 18px 0;
+  }
+  .resultado-num .nota {
+    font-size: 52px;
+    font-weight: 800;
+    color: var(--maroon);
+  }
+  .resultado-num .sobre {
+    font-size: 16px;
+    color: #6B5B4A;
+  }
+  .resumen-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin: 18px 0;
+  }
+  .resumen-item {
+    background: #F6F3EC;
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+  }
+  .resumen-item .valor { font-size: 22px; font-weight: 700; color: var(--maroon); }
+  .resumen-item .rotulo { font-size: 11px; color: #6B5B4A; }
+  .pie {
+    text-align: center;
+    font-size: 12px;
+    color: #8A7A63;
+    margin-top: 30px;
+    line-height: 1.6;
+  }
+  .pie strong { color: var(--maroon-dark); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useMemo, useEffect, useRef } = React;
+
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwMrKr8zH4a6saHbOvpy4MSwxh7_BkCoIi03_D_nyTF3YeVnP-Gz8psXTc4JJHhs_IjXg/exec";
+const ASIGNATURA = "Simulador Derivadas";
+const CURSOS = ["1101", "1102"];
+
+const ESTUDIANTES_POR_CURSO = {"1101": ["ALTAMAR MARRIAGA LUIS MANUEL", "ANGULO SARMIENTO MARCELA", "ARIZA MIRANDA FERNEY DAVID", "ARIZA YEPEZ SARA LINEYS", "BARONA GRANDET MILAGRO DE JESUS", "BASSA VIZCAINO ALEXIS DE JESUS", "BELTRAN CASTELLANOS SARAY", "CAMPIÑO MALDONADO VALENTINA JOSE", "CASSIANI PRENT CARMEN ALICIA", "CASTRO SANTACRUZ RUBEYMIS YELENA", "CERVANTES CASTELLANOS DAINER DAVID", "CERVANTES GARCIA BRUSLEIDER", "DE ALBA RAMOS MARIA FERNANDA", "DE LA HOZ MANOTAS LORENA PAOLA", "GOMEZ VENTURA ANGEL JOSE", "GONZALEZ CASTRO PAULETH YULIANA", "GONZALEZ OCHOA JUAN CAMILO", "GONZALEZ VEGA JESUS ADRIAN", "JARAMILLO GOMEZ ELIS DAVID", "JIMENEZ BEDOYA DIANYS SARITH", "JIMENEZ CASTILLO JESUS DANIEL", "JIMENEZ MARTINEZ KLER", "JIMENEZ SANCHEZ HELEN PATRICIA", "LOPEZ MATOS MEYLUZ VANESSA", "LUNA MERCADO SANTIAGO JOSE", "MARES CERVANTES AMILCAR", "MEDINA PEÑA PAULA ISABEL", "MORALES ANGULO MARIA CAMILA", "NIETO OROZCO ELIU DANIEL", "OLIVERO PRENTH AYLIN DE LOS ANGELES", "OSPINA BRIÑEZ JHOJAN STEBAN", "POVEDA BARRAZA DUVAN JOSE", "PRENTH MARTINEZ SANTIAGO MIGUEL", "PRENTH MARTINEZ SEBASTIAN MIGUEL", "SUAREZ MATTOS KEIDER DAVID", "URINA ESPINOZA LOREYNNE GABRIELA", "VILLANUEVA MOVILLA KANER"], "1102": ["ARELLANO MARTINEZ ANGIE PAOLA", "CAMARGO BARRERA ELIZABETH PAOLA", "CARO OSPINO NEYID DAVID", "DE LA CRUZ BLANCO LILI JOHANA", "ESMERAL RUIZ ISABEL CRISTINA", "FIGUEROA SUAREZ ESTEFANY MARIA", "FLOREZ CARRILLO NASHIRA PAOLA", "FLOREZ CARRILLO NATALIA LUCIA", "GRATEROL CHIRINOS FABIANA DE LOS ANGELES", "HERNANDEZ PIANETA IGNACIO DAVID", "JIMENEZ ZARATE JESUS DANIEL", "MARIOTA HERNANDEZ LINDA PAOLA", "MELGAREJO GONZALEZ FREIRYS ISABEL", "MORALES CORONADO CRISTIAN CAMILO", "MUÑOZ TORRES JOSEPH MANUEL", "OCHOA VIZCAINO ALDAIR", "PRENTH REDONDO OSKEIDER", "RODRIGUEZ YEPEZ LUISA MARCELA", "SUAREZ BERMEJO YEIVELIN ISABEL", "TEJADA SARMIENTO YOHAYLIS DEL CARMEN", "VALDEZ MANOTAS ALEXANDER", "VENTURA MANOTAS JOSE DANIEL"]};
+
+const NIVELES = [
+  { id: "facil", nombre: "Fácil", descripcion: "Regla de la potencia y sumas simples" },
+  { id: "intermedio", nombre: "Intermedio", descripcion: "Producto, cociente, cadena, trigonométricas" },
+  { id: "avanzado", nombre: "Avanzado", descripcion: "Combinaciones, segundas derivadas, aplicaciones" },
+  { id: "nee", nombre: "Especial (NEE)", descripcion: "Guiado paso a paso, regla de la potencia" }
+];
+
+const BANCOS = {
+  facil: [{"id": 1, "enunciado": "f(x) = x^2", "opciones": ["2x", "x^2", "2x^2", "x"], "correcta": 0, "explicacion": "Regla de la potencia: multiplica el exponente por el coeficiente y le resta uno al exponente."}, {"id": 2, "enunciado": "f(x) = x^3", "opciones": ["x^2", "3x^2", "3x^3", "3x"], "correcta": 1, "explicacion": "Regla de la potencia: multiplica el exponente por el coeficiente y le resta uno al exponente."}, {"id": 3, "enunciado": "f(x) = x^4", "opciones": ["3x^3", "4x^4", "4x^3", "x^3"], "correcta": 2, "explicacion": "Regla de la potencia: multiplica el exponente por el coeficiente y le resta uno al exponente."}, {"id": 4, "enunciado": "f(x) = 5x", "opciones": ["1", "5x", "0", "5"], "correcta": 3, "explicacion": "Regla de la potencia: multiplica el exponente por el coeficiente y le resta uno al exponente."}, {"id": 5, "enunciado": "f(x) = 7", "opciones": ["0", "1", "7", "7x"], "correcta": 0, "explicacion": "Regla de la potencia: multiplica el exponente por el coeficiente y le resta uno al exponente."}, {"id": 6, "enunciado": "f(x) = x", "opciones": ["2x", "1", "0", "x"], "correcta": 1, "explicacion": "Regla de la potencia: multiplica el exponente por el coeficiente y le resta uno al exponente."}, {"id": 7, "enunciado": "f(x) = 3x^2", "opciones": ["6x^2", "3x^2", "6x", "3x"], "correcta": 2, "explicacion": "Regla de la potencia: multiplica el exponente por el coeficiente y le resta uno al exponente."}, {"id": 8, "enunciado": "f(x) = 4x^3", "opciones": ["3x^2", "12x^3", "4x^2", "12x^2"], "correcta": 3, "explicacion": "Regla de la potencia: multiplica el exponente por el coeficiente y le resta uno al exponente."}, {"id": 9, "enunciado": "f(x) = x^2 + 3x", "opciones": ["2x + 3", "2x", "2x + 3x", "x + 3"], "correcta": 0, "explicacion": "Regla de la potencia: multiplica el exponente por el coeficiente y le resta uno al exponente."}, {"id": 10, "enunciado": "f(x) = x^3 - 2x", "opciones": ["3x - 2", "3x^2 - 2", "3x^2 - 2x", "x^2 - 2"], "correcta": 1, "explicacion": "Regla de la potencia: multiplica el exponente por el coeficiente y le resta uno al exponente."}, {"id": 11, "enunciado": "f(x) = 2x^2 + 5", "opciones": ["4x + 5", "4x^2", "4x", "2x"], "correcta": 2, "explicacion": "Regla de la potencia: multiplica el exponente por el coeficiente y le resta uno al exponente."}, {"id": 12, "enunciado": "f(x) = x^5", "opciones": ["4x^4", "5x^5", "x^4", "5x^4"], "correcta": 3, "explicacion": "Regla de la potencia: multiplica el exponente por el coeficiente y le resta uno al exponente."}, {"id": 13, "enunciado": "f(x) = -3x^2", "opciones": ["-6x", "-3x", "6x", "-6x^2"], "correcta": 0, "explicacion": "Regla de la potencia: multiplica el exponente por el coeficiente y le resta uno al exponente."}, {"id": 14, "enunciado": "f(x) = x^2 + x + 1", "opciones": ["2x", "2x + 1", "2x + 1x", "x + 1"], "correcta": 1, "explicacion": "Regla de la potencia: multiplica el exponente por el coeficiente y le resta uno al exponente."}, {"id": 15, "enunciado": "f(x) = 6x^3", "opciones": ["6x^2", "18x^3", "18x^2", "3x^2"], "correcta": 2, "explicacion": "Regla de la potencia: multiplica el exponente por el coeficiente y le resta uno al exponente."}, {"id": 16, "enunciado": "f(x) = x^4 - x^2", "opciones": ["4x^3 - 2x^2", "4x^3 - x", "x^3 - 2x", "4x^3 - 2x"], "correcta": 3, "explicacion": "Regla de la potencia: multiplica el exponente por el coeficiente y le resta uno al exponente."}, {"id": 17, "enunciado": "f(x) = 10", "opciones": ["0", "10", "10x", "1"], "correcta": 0, "explicacion": "Regla de la potencia: multiplica el exponente por el coeficiente y le resta uno al exponente."}, {"id": 18, "enunciado": "f(x) = x^2 - 4x + 4", "opciones": ["2x + 4", "2x - 4", "2x - 4x", "x - 4"], "correcta": 1, "explicacion": "Regla de la potencia: multiplica el exponente por el coeficiente y le resta uno al exponente."}, {"id": 19, "enunciado": "f(x) = 8x", "opciones": ["0", "8x", "8", "x"], "correcta": 2, "explicacion": "Regla de la potencia: multiplica el exponente por el coeficiente y le resta uno al exponente."}, {"id": 20, "enunciado": "f(x) = 2x^3 + x", "opciones": ["6x^2", "6x^2 + x", "3x^2 + 1", "6x^2 + 1"], "correcta": 3, "explicacion": "Regla de la potencia: multiplica el exponente por el coeficiente y le resta uno al exponente."}, {"id": 21, "enunciado": "f(x) = x^6", "opciones": ["6x^5", "5x^5", "6x^6", "x^5"], "correcta": 0, "explicacion": "Regla de la potencia: multiplica el exponente por el coeficiente y le resta uno al exponente."}, {"id": 22, "enunciado": "f(x) = -x^3", "opciones": ["3x^2", "-3x^2", "-3x", "-x^2"], "correcta": 1, "explicacion": "Regla de la potencia: multiplica el exponente por el coeficiente y le resta uno al exponente."}, {"id": 23, "enunciado": "f(x) = 4x^2 - 3x", "opciones": ["8x", "8x - 3x", "8x - 3", "4x - 3"], "correcta": 2, "explicacion": "Regla de la potencia: multiplica el exponente por el coeficiente y le resta uno al exponente."}, {"id": 24, "enunciado": "f(x) = x^3 + x^2", "opciones": ["3x^2 + 2x^2", "3x^2 + x", "x^2 + 2x", "3x^2 + 2x"], "correcta": 3, "explicacion": "Regla de la potencia: multiplica el exponente por el coeficiente y le resta uno al exponente."}, {"id": 25, "enunciado": "f(x) = 9x^2", "opciones": ["18x", "18x^2", "9x^2", "9x"], "correcta": 0, "explicacion": "Regla de la potencia: multiplica el exponente por el coeficiente y le resta uno al exponente."}],
+  intermedio: [{"id": 1, "enunciado": "f(x) = x^2 sen(x)", "opciones": ["2x sen(x) + x^2 cos(x)", "2x cos(x)", "2x sen(x) - x^2 cos(x)", "x^2 cos(x)"], "correcta": 0, "explicacion": "Regla del producto: (uv)' = u'v + uv', con u = x^2 y v = sen(x)."}, {"id": 2, "enunciado": "f(x) = sen(x)", "opciones": ["sen(x)", "cos(x)", "-cos(x)", "-sen(x)"], "correcta": 1, "explicacion": "Derivada básica: la derivada de sen(x) es cos(x)."}, {"id": 3, "enunciado": "f(x) = cos(x)", "opciones": ["cos(x)", "-cos(x)", "-sen(x)", "sen(x)"], "correcta": 2, "explicacion": "Derivada básica: la derivada de cos(x) es -sen(x)."}, {"id": 4, "enunciado": "f(x) = e^x", "opciones": ["x e^(x-1)", "1", "e^x ln(x)", "e^x"], "correcta": 3, "explicacion": "La función e^x es su propia derivada."}, {"id": 5, "enunciado": "f(x) = ln(x)", "opciones": ["1/x", "1", "ln(x)/x", "x"], "correcta": 0, "explicacion": "Derivada básica del logaritmo natural."}, {"id": 6, "enunciado": "f(x) = (x + 1)^2", "opciones": ["(x + 1)", "2(x + 1)", "2x^2", "2x + 1"], "correcta": 1, "explicacion": "Regla de la cadena: deriva la potencia externa y multiplica por la derivada de adentro, que aquí es 1."}, {"id": 7, "enunciado": "f(x) = (2x + 3)^3", "opciones": ["2(2x + 3)^2", "3(2x + 3)^2", "6(2x + 3)^2", "6(2x + 3)"], "correcta": 2, "explicacion": "Cadena: 3(2x+3)^2 multiplicado por la derivada de 2x+3, que es 2."}, {"id": 8, "enunciado": "f(x) = x e^x", "opciones": ["e^x - x", "e^x", "x e^x", "e^x(1 + x)"], "correcta": 3, "explicacion": "Producto: u' = 1, v = e^x, v' = e^x. Queda e^x + x e^x = e^x(1+x)."}, {"id": 9, "enunciado": "f(x) = x / (x + 1)", "opciones": ["1 / (x + 1)^2", "x / (x + 1)^2", "-1 / (x + 1)^2", "1 / (x + 1)"], "correcta": 0, "explicacion": "Cociente: [(x+1)(1) - x(1)] / (x+1)^2 = 1 / (x+1)^2."}, {"id": 10, "enunciado": "f(x) = sen(2x)", "opciones": ["2 cos(x)", "2 cos(2x)", "-2 sen(2x)", "cos(2x)"], "correcta": 1, "explicacion": "Cadena: cos(2x) por la derivada de 2x, que es 2."}, {"id": 11, "enunciado": "f(x) = cos(3x)", "opciones": ["-3 cos(3x)", "-sen(3x)", "-3 sen(3x)", "3 sen(3x)"], "correcta": 2, "explicacion": "Cadena: -sen(3x) por la derivada de 3x, que es 3."}, {"id": 12, "enunciado": "f(x) = e^(2x)", "opciones": ["e^(2x) / 2", "e^(2x)", "2x e^(2x)", "2 e^(2x)"], "correcta": 3, "explicacion": "Cadena: e^(2x) por la derivada de 2x, que es 2."}, {"id": 13, "enunciado": "f(x) = ln(2x)", "opciones": ["1/x", "2/x", "1/(2x)", "2x"], "correcta": 0, "explicacion": "Cadena: [1/(2x)] por 2, que se simplifica a 1/x."}, {"id": 14, "enunciado": "f(x) = x^2 cos(x)", "opciones": ["2x cos(x)", "2x cos(x) - x^2 sen(x)", "2x cos(x) + x^2 sen(x)", "-x^2 sen(x)"], "correcta": 1, "explicacion": "Producto: u' = 2x, v = cos(x), v' = -sen(x)."}, {"id": 15, "enunciado": "f(x) = (x^2 + 1)^2", "opciones": ["4x^2 + 1", "2x(x^2 + 1)", "4x(x^2 + 1)", "2(x^2 + 1)"], "correcta": 2, "explicacion": "Cadena: 2(x^2+1) por la derivada de x^2+1, que es 2x."}, {"id": 16, "enunciado": "f(x) = 1/x", "opciones": ["1/x", "1/x^2", "-1/x", "-1/x^2"], "correcta": 3, "explicacion": "Reescribe como x^(-1); la derivada es -x^(-2), es decir -1/x^2."}, {"id": 17, "enunciado": "f(x) = x^3 e^x", "opciones": ["x^2 e^x(3 + x)", "x^3 e^x", "3x^2 e^x", "x^2 e^x"], "correcta": 0, "explicacion": "Producto: u' = 3x^2, v = e^x, v' = e^x. Queda 3x^2 e^x + x^3 e^x."}, {"id": 18, "enunciado": "f(x) = sen(x) cos(x)", "opciones": ["sen(2x)", "cos(2x)", "-cos(2x)", "1"], "correcta": 1, "explicacion": "Producto: cos^2(x) - sen^2(x), que es igual a cos(2x)."}, {"id": 19, "enunciado": "f(x) = raiz(x)", "opciones": ["2 raiz(x)", "raiz(x) / 2", "1 / (2 raiz(x))", "1 / raiz(x)"], "correcta": 2, "explicacion": "Reescribe como x^(1/2); la derivada es (1/2)x^(-1/2), o sea 1/(2 raiz(x))."}, {"id": 20, "enunciado": "f(x) = 1/x^2", "opciones": ["-2/x", "2/x^3", "-1/x^3", "-2/x^3"], "correcta": 3, "explicacion": "Reescribe como x^(-2); la derivada es -2x^(-3), es decir -2/x^3."}, {"id": 21, "enunciado": "f(x) = (x - 2)^4", "opciones": ["4(x - 2)^3", "3(x - 2)^3", "(x - 2)^3", "4(x - 2)^4"], "correcta": 0, "explicacion": "Cadena: la derivada de la potencia externa por la derivada interna, que es 1."}, {"id": 22, "enunciado": "f(x) = e^(-x)", "opciones": ["x e^(-x-1)", "-e^(-x)", "e^(-x)", "-e^x"], "correcta": 1, "explicacion": "Cadena: e^(-x) por la derivada de -x, que es -1."}, {"id": 23, "enunciado": "f(x) = ln(x^2)", "opciones": ["1/x^2", "1/(2x)", "2/x", "2x"], "correcta": 2, "explicacion": "Cadena: (1/x^2) por la derivada de x^2, que es 2x; se simplifica a 2/x."}, {"id": 24, "enunciado": "f(x) = (x + 3)/(x - 1)", "opciones": ["1 / (x - 1)^2", "4 / (x - 1)^2", "-4 / (x - 1)", "-4 / (x - 1)^2"], "correcta": 3, "explicacion": "Cociente: [(x-1)(1) - (x+3)(1)] / (x-1)^2 = -4 / (x-1)^2."}, {"id": 25, "enunciado": "f(x) = tan(x)", "opciones": ["sec^2(x)", "cot(x)", "sen^2(x)", "-sec^2(x)"], "correcta": 0, "explicacion": "Derivada básica: la derivada de tan(x) es sec^2(x)."}],
+  avanzado: [{"id": 1, "enunciado": "f(x) = sen^2(x)", "opciones": ["sen(2x)", "cos(2x)", "2 cos(x) sen(x) - 1", "2 sen(x)"], "correcta": 0, "explicacion": "Cadena: 2 sen(x)cos(x), que es igual a sen(2x)."}, {"id": 2, "enunciado": "f(x) = e^(x^2)", "opciones": ["2 e^(x^2)", "2x e^(x^2)", "e^(x^2)", "x^2 e^(x^2)"], "correcta": 1, "explicacion": "Cadena: e^(x^2) por la derivada de x^2, que es 2x."}, {"id": 3, "enunciado": "f(x) = ln(x^2 + 1)", "opciones": ["1 / (x^2 + 1)", "x / (x^2 + 1)", "2x / (x^2 + 1)", "2x"], "correcta": 2, "explicacion": "Cadena: (1/(x^2+1)) por la derivada de x^2+1, que es 2x."}, {"id": 4, "enunciado": "s(t) = t^3 - 3t^2 + 2t, halla la velocidad v(t) = s'(t)", "opciones": ["t^2 - 3t + 2", "3t - 6", "3t^2 - 3t + 2", "3t^2 - 6t + 2"], "correcta": 3, "explicacion": "La velocidad es la derivada de la posición respecto al tiempo."}, {"id": 5, "enunciado": "f(x) = x^2 - 4x + 3, ¿en qué x se cumple f'(x) = 0?", "opciones": ["x = 2", "x = 0", "x = 4", "x = -2"], "correcta": 0, "explicacion": "f'(x) = 2x - 4. Al igualar a cero: 2x - 4 = 0, entonces x = 2."}, {"id": 6, "enunciado": "f(x) = (x^2 + 1)^3", "opciones": ["6x(x^2 + 1)", "6x(x^2 + 1)^2", "3x(x^2 + 1)^2", "3(x^2 + 1)^2"], "correcta": 1, "explicacion": "Cadena: 3(x^2+1)^2 por la derivada de x^2+1, que es 2x; junto dan 6x(x^2+1)^2."}, {"id": 7, "enunciado": "f(x) = e^x / x", "opciones": ["e^x", "e^x / x^2", "e^x(x - 1) / x^2", "e^x(x + 1) / x^2"], "correcta": 2, "explicacion": "Cociente: (x e^x - e^x) / x^2, que se factoriza como e^x(x - 1) / x^2."}, {"id": 8, "enunciado": "f(x) = x ln(x)", "opciones": ["x/ x", "1/x + 1", "ln(x)", "ln(x) + 1"], "correcta": 3, "explicacion": "Producto: u' = 1, v = ln(x), v' = 1/x. Queda ln(x) + x(1/x) = ln(x) + 1."}, {"id": 9, "enunciado": "f(x) = cos^2(x)", "opciones": ["-sen(2x)", "-2 cos(x)", "sen(2x)", "2 sen(x) cos(x)"], "correcta": 0, "explicacion": "Cadena: -2 cos(x) sen(x), que es igual a -sen(2x)."}, {"id": 10, "enunciado": "f(x) = (3x - 1)^(-2)", "opciones": ["6 / (3x - 1)^3", "-6 / (3x - 1)^3", "-2 / (3x - 1)^3", "-6 / (3x - 1)^2"], "correcta": 1, "explicacion": "Cadena: -2(3x-1)^(-3) por la derivada de 3x-1, que es 3; junto dan -6(3x-1)^(-3)."}, {"id": 11, "enunciado": "f(x) = raiz(x^2 + 1)", "opciones": ["1 / raiz(x^2 + 1)", "2x / raiz(x^2 + 1)", "x / raiz(x^2 + 1)", "x^2 / raiz(x^2 + 1)"], "correcta": 2, "explicacion": "Cadena sobre x^(1/2): (1/(2 raiz(x^2+1))) por 2x, que se simplifica a x / raiz(x^2+1)."}, {"id": 12, "enunciado": "f(x) = x^4, halla f''(x)", "opciones": ["4x^2", "12x", "4x^3", "12x^2"], "correcta": 3, "explicacion": "Primero f'(x) = 4x^3, luego derivas otra vez: f''(x) = 12x^2."}, {"id": 13, "enunciado": "f(x) = sen(x), halla f''(x)", "opciones": ["-sen(x)", "sen(x)", "-cos(x)", "cos(x)"], "correcta": 0, "explicacion": "f'(x) = cos(x), luego f''(x) = -sen(x)."}, {"id": 14, "enunciado": "f(x) = x e^(-x)", "opciones": ["e^(-x)(1 + x)", "e^(-x)(1 - x)", "-x e^(-x)", "e^(-x)"], "correcta": 1, "explicacion": "Producto: u' = 1, v = e^(-x), v' = -e^(-x). Queda e^(-x) - x e^(-x) = e^(-x)(1-x)."}, {"id": 15, "enunciado": "f(x) = ln(sen(x))", "opciones": ["-cos(x) / sen(x)", "1 / sen(x)", "cos(x) / sen(x)", "sen(x) / cos(x)"], "correcta": 2, "explicacion": "Cadena: (1/sen(x)) por cos(x), que también se escribe como cot(x)."}, {"id": 16, "enunciado": "f(x) = tan(2x)", "opciones": ["sec^2(2x)", "sec^2(2x) / 2", "2 sec^2(x)", "2 sec^2(2x)"], "correcta": 3, "explicacion": "Cadena: sec^2(2x) por la derivada de 2x, que es 2."}, {"id": 17, "enunciado": "f(x) = (x + 1) / x^2", "opciones": ["-(x + 2) / x^3", "-1 / x^3", "(x + 2) / x^3", "-(x - 2) / x^3"], "correcta": 0, "explicacion": "Cociente: [x^2(1) - (x+1)(2x)] / x^4, que se simplifica a -(x+2)/x^3."}, {"id": 18, "enunciado": "s(t) = 4t^2 + 3t, halla la aceleración a(t) = s''(t)", "opciones": ["8t + 3", "8", "8t", "4"], "correcta": 1, "explicacion": "v(t) = s'(t) = 8t + 3, y a(t) = v'(t) = 8."}, {"id": 19, "enunciado": "f(x) = x^3 - 3x, ¿en qué valores de x se cumple f'(x) = 0?", "opciones": ["x = 0", "x = 1 solamente", "x = 1 y x = -1", "x = 3 y x = -3"], "correcta": 2, "explicacion": "f'(x) = 3x^2 - 3. Al igualar a cero: x^2 = 1, entonces x = 1 o x = -1."}, {"id": 20, "enunciado": "f(x) = e^(3x^2)", "opciones": ["3x e^(3x^2)", "6 e^(3x^2)", "e^(3x^2)", "6x e^(3x^2)"], "correcta": 3, "explicacion": "Cadena: e^(3x^2) por la derivada de 3x^2, que es 6x."}, {"id": 21, "enunciado": "f(x) = x^2 ln(x)", "opciones": ["2x ln(x) + x", "2x ln(x)", "2x ln(x) + 1", "x ln(x) + x"], "correcta": 0, "explicacion": "Producto: u' = 2x, v = ln(x), v' = 1/x. Queda 2x ln(x) + x^2(1/x) = 2x ln(x) + x."}, {"id": 22, "enunciado": "f(x) = 5^x", "opciones": ["5^x", "5^x ln(5)", "x 5^(x-1)", "5^x / ln(5)"], "correcta": 1, "explicacion": "Para exponenciales de base distinta de e: la derivada de a^x es a^x ln(a)."}, {"id": 23, "enunciado": "f(x) = sen(x) / x", "opciones": ["(cos(x) - sen(x)) / x", "(x cos(x) + sen(x)) / x^2", "(x cos(x) - sen(x)) / x^2", "cos(x) / x"], "correcta": 2, "explicacion": "Cociente: [x cos(x) - sen(x)(1)] / x^2."}, {"id": 24, "enunciado": "f(x) = ln(x)/x, halla f'(1)", "opciones": ["1/2", "0", "-1", "1"], "correcta": 3, "explicacion": "f'(x) = (1 - ln(x)) / x^2. En x=1: (1 - 0)/1 = 1."}, {"id": 25, "enunciado": "f(x) = x^2 - 6x + 5, halla el punto donde f'(x) = 0 y calcula f''(x) en ese punto", "opciones": ["f''(x) = 2 en x = 3", "f''(x) = -2 en x = 3", "f''(x) = 2 en x = 6", "f''(x) = 0 en x = 3"], "correcta": 0, "explicacion": "f'(x) = 2x - 6 = 0 da x = 3. f''(x) = 2 siempre, para cualquier x."}],
+  nee: [{"id": 1, "enunciado": "f(x) = x^2", "opciones": ["2x", "x", "x^2", "3x^2"], "correcta": 0, "explicacion": "La derivada de x^2 se obtiene bajando el exponente como coeficiente y restando 1 al exponente: 2x.", "pista": "Paso 1: mira el exponente de x en f(x) = x^2. Paso 2: multiplica ese exponente por el coeficiente que va al frente. Paso 3: resta 1 al exponente y escribe el resultado."}, {"id": 2, "enunciado": "f(x) = x^3", "opciones": ["x^2", "3x^2", "x^3", "4x^3"], "correcta": 1, "explicacion": "La derivada de x^3 se obtiene bajando el exponente como coeficiente y restando 1 al exponente: 3x^2.", "pista": "Paso 1: mira el exponente de x en f(x) = x^3. Paso 2: multiplica ese exponente por el coeficiente que va al frente. Paso 3: resta 1 al exponente y escribe el resultado."}, {"id": 3, "enunciado": "f(x) = 4x", "opciones": ["4x", "6", "4", "8x"], "correcta": 2, "explicacion": "La derivada de 4x se obtiene bajando el exponente como coeficiente y restando 1 al exponente: 4.", "pista": "Paso 1: mira el exponente de x en f(x) = 4x. Paso 2: multiplica ese exponente por el coeficiente que va al frente. Paso 3: resta 1 al exponente y escribe el resultado."}, {"id": 4, "enunciado": "f(x) = 2x^2", "opciones": ["2x^2", "6x^2", "2x", "4x"], "correcta": 3, "explicacion": "La derivada de 2x^2 se obtiene bajando el exponente como coeficiente y restando 1 al exponente: 4x.", "pista": "Paso 1: mira el exponente de x en f(x) = 2x^2. Paso 2: multiplica ese exponente por el coeficiente que va al frente. Paso 3: resta 1 al exponente y escribe el resultado."}, {"id": 5, "enunciado": "f(x) = x^4", "opciones": ["4x^3", "5x^4", "x^4", "x^3"], "correcta": 0, "explicacion": "La derivada de x^4 se obtiene bajando el exponente como coeficiente y restando 1 al exponente: 4x^3.", "pista": "Paso 1: mira el exponente de x en f(x) = x^4. Paso 2: multiplica ese exponente por el coeficiente que va al frente. Paso 3: resta 1 al exponente y escribe el resultado."}, {"id": 6, "enunciado": "f(x) = 3x^3", "opciones": ["3x^3", "9x^2", "3x^2", "12x^3"], "correcta": 1, "explicacion": "La derivada de 3x^3 se obtiene bajando el exponente como coeficiente y restando 1 al exponente: 9x^2.", "pista": "Paso 1: mira el exponente de x en f(x) = 3x^3. Paso 2: multiplica ese exponente por el coeficiente que va al frente. Paso 3: resta 1 al exponente y escribe el resultado."}, {"id": 7, "enunciado": "f(x) = 5x", "opciones": ["7", "5x", "5", "10x"], "correcta": 2, "explicacion": "La derivada de 5x se obtiene bajando el exponente como coeficiente y restando 1 al exponente: 5.", "pista": "Paso 1: mira el exponente de x en f(x) = 5x. Paso 2: multiplica ese exponente por el coeficiente que va al frente. Paso 3: resta 1 al exponente y escribe el resultado."}, {"id": 8, "enunciado": "f(x) = 2x^3", "opciones": ["2x^3", "8x^3", "2x^2", "6x^2"], "correcta": 3, "explicacion": "La derivada de 2x^3 se obtiene bajando el exponente como coeficiente y restando 1 al exponente: 6x^2.", "pista": "Paso 1: mira el exponente de x en f(x) = 2x^3. Paso 2: multiplica ese exponente por el coeficiente que va al frente. Paso 3: resta 1 al exponente y escribe el resultado."}, {"id": 9, "enunciado": "f(x) = 6x^2", "opciones": ["12x", "18x^2", "6x^2", "6x"], "correcta": 0, "explicacion": "La derivada de 6x^2 se obtiene bajando el exponente como coeficiente y restando 1 al exponente: 12x.", "pista": "Paso 1: mira el exponente de x en f(x) = 6x^2. Paso 2: multiplica ese exponente por el coeficiente que va al frente. Paso 3: resta 1 al exponente y escribe el resultado."}, {"id": 10, "enunciado": "f(x) = 4x^2", "opciones": ["4x", "8x", "12x^2", "4x^2"], "correcta": 1, "explicacion": "La derivada de 4x^2 se obtiene bajando el exponente como coeficiente y restando 1 al exponente: 8x.", "pista": "Paso 1: mira el exponente de x en f(x) = 4x^2. Paso 2: multiplica ese exponente por el coeficiente que va al frente. Paso 3: resta 1 al exponente y escribe el resultado."}, {"id": 11, "enunciado": "f(x) = 3x", "opciones": ["5", "3x", "3", "6x"], "correcta": 2, "explicacion": "La derivada de 3x se obtiene bajando el exponente como coeficiente y restando 1 al exponente: 3.", "pista": "Paso 1: mira el exponente de x en f(x) = 3x. Paso 2: multiplica ese exponente por el coeficiente que va al frente. Paso 3: resta 1 al exponente y escribe el resultado."}, {"id": 12, "enunciado": "f(x) = 7x^2", "opciones": ["21x^2", "7x^2", "7x", "14x"], "correcta": 3, "explicacion": "La derivada de 7x^2 se obtiene bajando el exponente como coeficiente y restando 1 al exponente: 14x.", "pista": "Paso 1: mira el exponente de x en f(x) = 7x^2. Paso 2: multiplica ese exponente por el coeficiente que va al frente. Paso 3: resta 1 al exponente y escribe el resultado."}, {"id": 13, "enunciado": "f(x) = 2x", "opciones": ["2", "4", "4x", "2x"], "correcta": 0, "explicacion": "La derivada de 2x se obtiene bajando el exponente como coeficiente y restando 1 al exponente: 2.", "pista": "Paso 1: mira el exponente de x en f(x) = 2x. Paso 2: multiplica ese exponente por el coeficiente que va al frente. Paso 3: resta 1 al exponente y escribe el resultado."}, {"id": 14, "enunciado": "f(x) = x^2 + 1", "opciones": ["3x^2", "2x", "x", "x^2"], "correcta": 1, "explicacion": "La derivada de x^2 + 1 se obtiene bajando el exponente como coeficiente y restando 1 al exponente: 2x.", "pista": "Paso 1: mira el exponente de x en f(x) = x^2 + 1. Paso 2: multiplica ese exponente por el coeficiente que va al frente. Paso 3: resta 1 al exponente y escribe el resultado."}, {"id": 15, "enunciado": "f(x) = 2x + 3", "opciones": ["2x", "4", "2", "4x"], "correcta": 2, "explicacion": "La derivada de 2x + 3 se obtiene bajando el exponente como coeficiente y restando 1 al exponente: 2.", "pista": "Paso 1: mira el exponente de x en f(x) = 2x + 3. Paso 2: multiplica ese exponente por el coeficiente que va al frente. Paso 3: resta 1 al exponente y escribe el resultado."}, {"id": 16, "enunciado": "f(x) = x^3 + 1", "opciones": ["4x^3", "x^3", "x^2", "3x^2"], "correcta": 3, "explicacion": "La derivada de x^3 + 1 se obtiene bajando el exponente como coeficiente y restando 1 al exponente: 3x^2.", "pista": "Paso 1: mira el exponente de x en f(x) = x^3 + 1. Paso 2: multiplica ese exponente por el coeficiente que va al frente. Paso 3: resta 1 al exponente y escribe el resultado."}, {"id": 17, "enunciado": "f(x) = 5x^2", "opciones": ["10x", "5x^2", "15x^2", "5x"], "correcta": 0, "explicacion": "La derivada de 5x^2 se obtiene bajando el exponente como coeficiente y restando 1 al exponente: 10x.", "pista": "Paso 1: mira el exponente de x en f(x) = 5x^2. Paso 2: multiplica ese exponente por el coeficiente que va al frente. Paso 3: resta 1 al exponente y escribe el resultado."}, {"id": 18, "enunciado": "f(x) = x^4 + 2", "opciones": ["x^3", "4x^3", "x^4", "5x^4"], "correcta": 1, "explicacion": "La derivada de x^4 + 2 se obtiene bajando el exponente como coeficiente y restando 1 al exponente: 4x^3.", "pista": "Paso 1: mira el exponente de x en f(x) = x^4 + 2. Paso 2: multiplica ese exponente por el coeficiente que va al frente. Paso 3: resta 1 al exponente y escribe el resultado."}, {"id": 19, "enunciado": "f(x) = 3x^2 + 1", "opciones": ["3x", "3x^2", "6x", "9x^2"], "correcta": 2, "explicacion": "La derivada de 3x^2 + 1 se obtiene bajando el exponente como coeficiente y restando 1 al exponente: 6x.", "pista": "Paso 1: mira el exponente de x en f(x) = 3x^2 + 1. Paso 2: multiplica ese exponente por el coeficiente que va al frente. Paso 3: resta 1 al exponente y escribe el resultado."}, {"id": 20, "enunciado": "f(x) = 8x", "opciones": ["10", "8x", "16x", "8"], "correcta": 3, "explicacion": "La derivada de 8x se obtiene bajando el exponente como coeficiente y restando 1 al exponente: 8.", "pista": "Paso 1: mira el exponente de x en f(x) = 8x. Paso 2: multiplica ese exponente por el coeficiente que va al frente. Paso 3: resta 1 al exponente y escribe el resultado."}, {"id": 21, "enunciado": "f(x) = 2x^4", "opciones": ["8x^3", "2x^4", "10x^4", "2x^3"], "correcta": 0, "explicacion": "La derivada de 2x^4 se obtiene bajando el exponente como coeficiente y restando 1 al exponente: 8x^3.", "pista": "Paso 1: mira el exponente de x en f(x) = 2x^4. Paso 2: multiplica ese exponente por el coeficiente que va al frente. Paso 3: resta 1 al exponente y escribe el resultado."}, {"id": 22, "enunciado": "f(x) = x^2 - 1", "opciones": ["x^2", "2x", "3x^2", "x"], "correcta": 1, "explicacion": "La derivada de x^2 - 1 se obtiene bajando el exponente como coeficiente y restando 1 al exponente: 2x.", "pista": "Paso 1: mira el exponente de x en f(x) = x^2 - 1. Paso 2: multiplica ese exponente por el coeficiente que va al frente. Paso 3: resta 1 al exponente y escribe el resultado."}, {"id": 23, "enunciado": "f(x) = 4x^3", "opciones": ["4x^3", "16x^3", "12x^2", "4x^2"], "correcta": 2, "explicacion": "La derivada de 4x^3 se obtiene bajando el exponente como coeficiente y restando 1 al exponente: 12x^2.", "pista": "Paso 1: mira el exponente de x en f(x) = 4x^3. Paso 2: multiplica ese exponente por el coeficiente que va al frente. Paso 3: resta 1 al exponente y escribe el resultado."}, {"id": 24, "enunciado": "f(x) = 6x", "opciones": ["12x", "8", "6x", "6"], "correcta": 3, "explicacion": "La derivada de 6x se obtiene bajando el exponente como coeficiente y restando 1 al exponente: 6.", "pista": "Paso 1: mira el exponente de x en f(x) = 6x. Paso 2: multiplica ese exponente por el coeficiente que va al frente. Paso 3: resta 1 al exponente y escribe el resultado."}, {"id": 25, "enunciado": "f(x) = 3x^4", "opciones": ["12x^3", "3x^4", "3x^3", "15x^4"], "correcta": 0, "explicacion": "La derivada de 3x^4 se obtiene bajando el exponente como coeficiente y restando 1 al exponente: 12x^3.", "pista": "Paso 1: mira el exponente de x en f(x) = 3x^4. Paso 2: multiplica ese exponente por el coeficiente que va al frente. Paso 3: resta 1 al exponente y escribe el resultado."}]
+};
+
+// Genera un identificador simple del navegador/equipo (fingerprint), sin librerías externas.
+// Combina características del entorno + un dibujo en canvas, las reduce con un hash y
+// guarda el resultado en localStorage para que sea estable en visitas futuras del mismo equipo.
+function generarFingerprint() {
+  try {
+    const cacheado = localStorage.getItem("epr_fp");
+    if (cacheado) return cacheado;
+  } catch (e) {}
+
+  let canvasFp = "";
+  try {
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+    ctx.textBaseline = "top";
+    ctx.font = "14px Arial";
+    ctx.fillStyle = "#f60";
+    ctx.fillRect(0, 0, 60, 20);
+    ctx.fillStyle = "#069";
+    ctx.fillText("EPR-fp", 2, 2);
+    canvasFp = canvas.toDataURL();
+  } catch (e) {}
+
+  let zonaHoraria = "";
+  try {
+    zonaHoraria = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+  } catch (e) {}
+
+  const partes = [navigator.userAgent || "", navigator.language || "", navigator.hardwareConcurrency || "", navigator.deviceMemory || "", (screen.width || "") + "x" + (screen.height || "") + "x" + (screen.colorDepth || ""), zonaHoraria, canvasFp].join("###");
+
+  let hash = 5381;
+  for (let i = 0; i < partes.length; i++) {
+    hash = (hash << 5) + hash + partes.charCodeAt(i);
+    hash = hash & hash;
+  }
+  const fp = "EQ-" + Math.abs(hash).toString(36);
+
+  try {
+    localStorage.setItem("epr_fp", fp);
+  } catch (e) {}
+  return fp;
+}
+
+function Escudo() {
+  return (
+    <div className="escudo"><span>PR</span></div>
+  );
+}
+
+function PantallaInicio({ curso, setCurso, nombreSel, setNombreSel, modoManual, setModoManual, nombreManual, setNombreManual, onElegirNivel }) {
+  const listaEstudiantes = curso ? (ESTUDIANTES_POR_CURSO[curso] || []) : [];
+  const nombreCompleto = modoManual ? nombreManual.trim() : nombreSel;
+  const listo = Boolean(curso) && Boolean(nombreCompleto);
+
+  const manejarCambioCurso = (e) => {
+    const nuevoCurso = e.target.value;
+    setCurso(nuevoCurso);
+    setNombreSel("");
+    setModoManual(false);
+    setNombreManual("");
+  };
+
+  const manejarCambioNombre = (e) => {
+    const val = e.target.value;
+    if (val === "__manual__") {
+      setModoManual(true);
+      setNombreSel("");
+    } else {
+      setModoManual(false);
+      setNombreSel(val);
+    }
+  };
+
+  return (
+    <div className="tarjeta">
+      <label>Curso</label>
+      <select value={curso} onChange={manejarCambioCurso}>
+        <option value="">Selecciona tu curso</option>
+        {CURSOS.map(c => <option key={c} value={c}>{c}</option>)}
+      </select>
+
+      <label>Nombre del estudiante</label>
+      <select
+        value={modoManual ? "__manual__" : nombreSel}
+        onChange={manejarCambioNombre}
+        disabled={!curso}
+      >
+        <option value="">{curso ? "Selecciona tu nombre" : "Primero elige tu curso"}</option>
+        {listaEstudiantes.map(n => <option key={n} value={n}>{n}</option>)}
+        {curso && <option value="__manual__">Mi nombre no aparece en la lista</option>}
+      </select>
+
+      {modoManual && (
+        <input
+          type="text"
+          placeholder="Escribe tu nombre completo"
+          value={nombreManual}
+          onChange={e => setNombreManual(e.target.value)}
+          style={{ marginTop: 8 }}
+        />
+      )}
+
+      <div className="niveles">
+        {NIVELES.map(n => (
+          <button
+            key={n.id}
+            className="btn-nivel"
+            disabled={!listo}
+            onClick={() => onElegirNivel(n.id, curso, nombreCompleto)}
+          >
+            <strong>{n.nombre}</strong>
+            <span>{n.descripcion}</span>
+          </button>
+        ))}
+      </div>
+      {!listo && <p className="aviso">Elige tu curso y tu nombre para habilitar los niveles.</p>}
+    </div>
+  );
+}
+
+function PantallaExamen({ nivel, curso, nombre, onTerminar }) {
+  const preguntas = BANCOS[nivel];
+  const total = preguntas.length;
+  const [indice, setIndice] = useState(0);
+  const [respuestas, setRespuestas] = useState(Array(total).fill(null));
+  const [elegida, setElegida] = useState(null);
+
+  const q = preguntas[indice];
+
+  const elegirOpcion = (idx) => {
+    if (elegida !== null) return;
+    setElegida(idx);
+    const nuevas = [...respuestas];
+    nuevas[indice] = idx;
+    setRespuestas(nuevas);
+  };
+
+  const siguiente = () => {
+    if (indice + 1 < total) {
+      setIndice(indice + 1);
+      setElegida(null);
+    } else {
+      onTerminar(respuestas);
+    }
+  };
+
+  const pct = Math.round(((indice) / total) * 100);
+
+  return (
+    <div className="tarjeta">
+      <div className="barra-progreso">
+        <span>Pregunta {indice + 1} de {total}</span>
+        <span>{nombre} · {curso}</span>
+      </div>
+      <div className="barra-fondo"><div className="barra-relleno" style={{ width: pct + "%" }}></div></div>
+
+      <div className="pregunta">{q.enunciado}</div>
+      {q.pista && <div className="pista">{q.pista}</div>}
+
+      {q.opciones.map((op, idx) => {
+        let clase = "opcion";
+        if (elegida !== null) {
+          if (idx === q.correcta) clase += " correcta";
+          else if (idx === elegida) clase += " incorrecta";
+        }
+        return (
+          <button key={idx} className={clase} disabled={elegida !== null} onClick={() => elegirOpcion(idx)}>
+            {op}
+          </button>
+        );
+      })}
+
+      {elegida !== null && q.explicacion && (
+        <div className="explicacion">{q.explicacion}</div>
+      )}
+
+      {elegida !== null && (
+        <button className="btn-primario" onClick={siguiente}>
+          {indice + 1 < total ? "Siguiente pregunta" : "Finalizar y ver resultados"}
+        </button>
+      )}
+    </div>
+  );
+}
+
+function PantallaResultado({ nivel, curso, nombre, respuestas, onCambiarNivel }) {
+  const preguntas = BANCOS[nivel];
+  const total = preguntas.length;
+  const enviadoRef = useRef(false);
+  const [enviadoOk, setEnviadoOk] = useState(false);
+
+  const resultado = useMemo(() => {
+    let correctas = 0;
+    preguntas.forEach((q, i) => {
+      if (respuestas[i] === q.correcta) correctas++;
+    });
+    const incorrectas = total - correctas;
+    const pct = Math.round((correctas / total) * 100);
+    const nota = Math.round((correctas / total) * 5 * 10) / 10;
+    return { correctas, incorrectas, pct, nota };
+  }, [respuestas, preguntas, total]);
+
+  const registrar = () => {
+    if (enviadoRef.current) return;
+    enviadoRef.current = true;
+
+    const marcas = preguntas.map((q, i) => {
+      if (respuestas[i] === null || respuestas[i] === undefined) return "-";
+      return respuestas[i] === q.correcta ? "✓" : "✗";
+    });
+
+    const nivelNombre = NIVELES.find(n => n.id === nivel).nombre;
+
+    let url = SCRIPT_URL
+      + "?asignatura=" + encodeURIComponent(ASIGNATURA)
+      + "&nombre=" + encodeURIComponent(nombre)
+      + "&curso=" + encodeURIComponent(curso)
+      + "&nivel=" + encodeURIComponent(nivelNombre)
+      + "&correctas=" + resultado.correctas
+      + "&incorrectas=" + resultado.incorrectas
+      + "&porcentaje=" + resultado.pct
+      + "&nota=" + resultado.nota
+      + "&fecha=" + encodeURIComponent(new Date().toLocaleString("es-CO"))
+      + "&fingerprint=" + encodeURIComponent(generarFingerprint());
+
+    marcas.forEach((m, i) => {
+      url += "&p" + (i + 1) + "=" + encodeURIComponent(m);
+    });
+
+    const beacon = new Image();
+    beacon.onload = () => setEnviadoOk(true);
+    beacon.onerror = () => setEnviadoOk(true);
+    beacon.src = url;
+  };
+
+  useEffect(() => {
+    registrar();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const registrarDeNuevo = () => {
+    enviadoRef.current = false;
+    setEnviadoOk(false);
+    registrar();
+  };
+
+  return (
+    <div className="tarjeta">
+      <h2 style={{ color: "var(--maroon)", textAlign: "center", marginTop: 0 }}>Resultados</h2>
+      <p style={{ textAlign: "center", color: "#6B5B4A", margin: "0 0 6px" }}>
+        {nombre} · Curso {curso} · Nivel {NIVELES.find(n => n.id === nivel).nombre}
+      </p>
+
+      <div className="resultado-num">
+        <div className="nota">{resultado.nota.toFixed(1)}</div>
+        <div className="sobre">sobre 5.0</div>
+      </div>
+
+      <div className="resumen-grid">
+        <div className="resumen-item">
+          <div className="valor">{resultado.correctas}</div>
+          <div className="rotulo">Correctas</div>
+        </div>
+        <div className="resumen-item">
+          <div className="valor">{resultado.incorrectas}</div>
+          <div className="rotulo">Incorrectas</div>
+        </div>
+        <div className="resumen-item">
+          <div className="valor">{resultado.pct}%</div>
+          <div className="rotulo">Porcentaje</div>
+        </div>
+      </div>
+
+      <div style={{ textAlign: "center" }}>
+        <button className="btn-secundario" onClick={onCambiarNivel}>Cambiar de nivel</button>
+        <button className="btn-primario" onClick={registrarDeNuevo}>Registrar de nuevo</button>
+      </div>
+      <p className="aviso" style={{ marginTop: 14 }}>
+        {enviadoOk ? "Resultado enviado al registro." : "Enviando resultado..."}
+      </p>
+    </div>
+  );
+}
+
+function App() {
+  const [pantalla, setPantalla] = useState("inicio");
+  const [curso, setCurso] = useState("");
+  const [nombreSel, setNombreSel] = useState("");
+  const [modoManual, setModoManual] = useState(false);
+  const [nombreManual, setNombreManual] = useState("");
+  const [nivel, setNivel] = useState(null);
+  const [nombreActivo, setNombreActivo] = useState("");
+  const [cursoActivo, setCursoActivo] = useState("");
+  const [respuestasFinales, setRespuestasFinales] = useState(null);
+
+  const elegirNivel = (nivelId, cursoElegido, nombreCompleto) => {
+    setNivel(nivelId);
+    setCursoActivo(cursoElegido);
+    setNombreActivo(nombreCompleto);
+    setRespuestasFinales(null);
+    setPantalla("examen");
+  };
+
+  const terminarExamen = (respuestas) => {
+    setRespuestasFinales(respuestas);
+    setPantalla("resultado");
+  };
+
+  const cambiarNivel = () => {
+    setNivel(null);
+    setRespuestasFinales(null);
+    setPantalla("inicio");
+  };
+
+  return (
+    <div className="contenedor">
+      <div className="encabezado">
+        <Escudo />
+        <h1>Simulador Derivadas</h1>
+        <p>I.E. Técnica Agropecuaria de Luruaco · El Profe Royero</p>
+      </div>
+
+      {pantalla === "inicio" && (
+        <PantallaInicio
+          curso={curso} setCurso={setCurso}
+          nombreSel={nombreSel} setNombreSel={setNombreSel}
+          modoManual={modoManual} setModoManual={setModoManual}
+          nombreManual={nombreManual} setNombreManual={setNombreManual}
+          onElegirNivel={elegirNivel}
+        />
+      )}
+
+      {pantalla === "examen" && (
+        <PantallaExamen
+          nivel={nivel} curso={cursoActivo} nombre={nombreActivo}
+          onTerminar={terminarExamen}
+        />
+      )}
+
+      {pantalla === "resultado" && (
+        <PantallaResultado
+          nivel={nivel} curso={cursoActivo} nombre={nombreActivo}
+          respuestas={respuestasFinales}
+          onCambiarNivel={cambiarNivel}
+        />
+      )}
+
+      <div className="pie">
+        <strong>I.E. Técnica Agropecuaria de Luruaco</strong><br />
+        Docente: Jorge Eduardo Royero
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
